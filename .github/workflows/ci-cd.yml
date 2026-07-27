@@ -68,29 +68,36 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     needs: build-test-publish
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, devops-local]
     environment: production
     steps:
-      - name: Deploy image on EC2
-        uses: appleboy/ssh-action@v1.2.2
-        env:
-          APP_IMAGE: ${{ needs.build-test-publish.outputs.image }}:${{ needs.build-test-publish.outputs.tag }}
-          GHCR_USER: ${{ github.actor }}
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Checkout infrastructure repository
+        uses: actions/checkout@v4
         with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ubuntu
-          key: ${{ secrets.EC2_SSH_KEY }}
-          envs: APP_IMAGE,GHCR_USER,GHCR_TOKEN
-          script_stop: true
-          script: |
-            echo "$GHCR_TOKEN" | sudo docker login ghcr.io -u "$GHCR_USER" --password-stdin
-            sudo sed -i "s|^APP_IMAGE=.*|APP_IMAGE=$APP_IMAGE|" /opt/devops/.env
-            cd /opt/devops
-            sudo docker compose pull app
-            sudo docker compose up -d --no-deps app
-            sudo docker image prune -f
-            curl --fail --retry 10 --retry-delay 3 http://127.0.0.1/health
+          repository: ${{ github.repository_owner }}/devops-graduate-infrastructure
+          path: infrastructure
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Apply local infrastructure
+        working-directory: infrastructure
+        env:
+          TF_VAR_application_image: ${{ needs.build-test-publish.outputs.image }}:${{ needs.build-test-publish.outputs.tag }}
+          TF_VAR_application_version: ${{ github.sha }}
+          TF_VAR_image_digest: ${{ github.sha }}
+          TF_VAR_grafana_admin_password: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
+        run: |
+          terraform init -reconfigure -backend-config="path=/opt/devops-terraform/terraform.tfstate"
+          terraform fmt -check
+          terraform validate
+          terraform plan -out=tfplan
+          terraform apply -auto-approve tfplan
+          curl --fail --retry 10 --retry-delay 3 http://127.0.0.1:8080/health
 
   notify:
     if: always()
