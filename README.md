@@ -19,6 +19,9 @@ w Javie 21, budowanym Mavenem i uruchamianym w kontenerze Docker.
 Kod infrastruktury jest utrzymywany w drugim repozytorium:
 `devops-graduate-infrastructure`.
 
+Gotowy przebieg demonstracji oraz odpowiedzi na typowe pytania znajdują się w
+[`docs/OBRONA.md`](docs/OBRONA.md).
+
 ## Architektura
 
 ```mermaid
