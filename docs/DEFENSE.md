@@ -9,7 +9,8 @@ The project automates the complete path from a commit to a running application:
 3. GitHub Actions publishes the image to GHCR.
 4. A commit to `main` deploys the image to a local VM.
 5. Prometheus collects metrics and Grafana visualizes them.
-6. Loki collects logs and Discord receives pipeline results.
+6. Alertmanager routes alerts, Loki collects logs, and Discord receives
+   notifications.
 
 VirtualBox and Vagrant were chosen instead of AWS so the environment remains
 repeatable, inexpensive, and easy to demonstrate locally.
@@ -32,7 +33,7 @@ Demonstration:
 5. Merge `demo` into `main`.
 6. Show the build, publication, and deployment on the local runner.
 7. Refresh the application and show the deployed change.
-8. Show the Discord message, Grafana metrics, and Loki logs.
+8. Show the Discord message, Grafana metrics, Loki logs, and Alertmanager.
 9. Run `terraform plan` in the VM and show that there are no changes.
 
 ## 3. Common questions
@@ -59,9 +60,9 @@ complete deployment process without cloud costs. Vagrant makes it reproducible.
 Amazon EC2 is an AWS service that provides virtual machines. It was considered
 but is not required by the selected architecture.
 
-### Why use Vagrant, Terraform, and Docker?
+### Why use Vagrant, Ansible, Terraform, and Docker?
 
-Vagrant creates the VM, the provisioning layer prepares Ubuntu, Terraform
+Vagrant creates the VM, Ansible prepares Ubuntu and its firewall, Terraform
 declaratively manages the containers, and Docker runs them. Each tool has a
 different responsibility.
 
@@ -86,6 +87,12 @@ attack surface.
 
 Prometheus collects and stores time-series data. Grafana queries Prometheus and
 visualizes that data. Grafana does not replace the metrics collector.
+
+### What does Alertmanager do?
+
+Prometheus evaluates alert rules and sends firing alerts to Alertmanager.
+Alertmanager groups, deduplicates, silences, and routes them to receivers such
+as Discord.
 
 ### node-exporter versus cAdvisor
 

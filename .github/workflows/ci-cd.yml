@@ -91,6 +91,7 @@ jobs:
           TF_VAR_application_version: ${{ github.sha }}
           TF_VAR_image_digest: ${{ github.sha }}
           TF_VAR_grafana_admin_password: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
+          TF_VAR_discord_webhook_url: ${{ secrets.DISCORD_WEBHOOK }}
         run: |
           terraform init -reconfigure -backend-config="path=/opt/devops-terraform/terraform.tfstate"
           terraform fmt -check

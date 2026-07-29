@@ -13,6 +13,7 @@ written in Java 21, built with Maven, and packaged as a Docker image.
 - send pipeline result notifications to Discord,
 - expose health and Prometheus metrics endpoints,
 - monitor the application, host, and containers in Grafana,
+- evaluate and route infrastructure alerts with Alertmanager,
 - aggregate container logs with Loki and Promtail,
 - manage the deployment idempotently with Terraform.
 
@@ -38,6 +39,8 @@ flowchart LR
     Node["node-exporter"] --> Prom
     Cad["cAdvisor"] --> Prom
     Prom --> Grafana["Grafana"]
+    Prom --> Alert["Alertmanager"]
+    Alert --> Discord
     App -->|stdout| Promtail["Promtail"]
     Promtail --> Loki["Loki"]
     Loki --> Grafana
@@ -106,7 +109,7 @@ Add the following under `Settings → Secrets and variables → Actions`:
 | Secret | Value |
 |---|---|
 | `GRAFANA_ADMIN_PASSWORD` | a strong password of at least 12 characters |
-| `DISCORD_WEBHOOK` | optional Discord channel webhook URL |
+| `DISCORD_WEBHOOK` | optional webhook for pipeline and monitoring alerts |
 
 GitHub Actions creates `GITHUB_TOKEN` automatically. Do not create or commit a
 personal access token for this workflow.
@@ -158,3 +161,6 @@ Therefore, only trusted users should have permission to push to `main`.
 
 The project retains the history and MIT license of the source repository. The
 original repository is configured locally as the `upstream` remote.
+
+An evidence map for the grading criteria is available in
+[`docs/ASSESSMENT.md`](docs/ASSESSMENT.md).
