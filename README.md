@@ -1,39 +1,39 @@
-# DevOps Graduate Project — aplikacja
+# DevOps Graduate Project — Application
 
-Publiczny fork projektu
+This repository is a public fork of
 [`jenkins-docs/simple-java-maven-app`](https://github.com/jenkins-docs/simple-java-maven-app),
-rozszerzony do kompletnego projektu CI/CD. Aplikacja jest prostym serwisem HTTP
-w Javie 21, budowanym Mavenem i uruchamianym w kontenerze Docker.
+extended into a complete CI/CD project. The application is a small HTTP service
+written in Java 21, built with Maven, and packaged as a Docker image.
 
-## Co realizuje projekt
+## Project scope
 
-- test i budowanie aplikacji po każdym pushu do dowolnej gałęzi,
-- publikacja obrazu do GitHub Container Registry (GHCR),
-- automatyczny deployment do lokalnej VM wyłącznie z gałęzi `main`,
-- powiadomienie Discord o wyniku pipeline'u,
-- endpoint zdrowia i metryki w formacie Prometheus,
-- monitoring aplikacji, hosta i kontenerów w Grafanie,
-- centralizacja logów za pomocą Loki i Promtail,
-- infrastruktura tworzona idempotentnie przez Terraform.
+- test and build the application after every push to any branch,
+- publish the image to GitHub Container Registry (GHCR),
+- automatically deploy `main` to a local virtual machine,
+- send pipeline result notifications to Discord,
+- expose health and Prometheus metrics endpoints,
+- monitor the application, host, and containers in Grafana,
+- aggregate container logs with Loki and Promtail,
+- manage the deployment idempotently with Terraform.
 
-Kod infrastruktury znajduje się w drugim repozytorium:
+Infrastructure code is maintained in a separate repository named
 `devops-graduate-infrastructure`.
 
-Gotowy przebieg demonstracji oraz odpowiedzi na typowe pytania znajdują się w
-[`docs/OBRONA.md`](docs/OBRONA.md).
+The demonstration script and answers to common defense questions are available
+in [`docs/DEFENSE.md`](docs/DEFENSE.md).
 
-## Architektura
+## Architecture
 
 ```mermaid
 flowchart LR
-    Dev["Deweloper"] -->|git push| GH["GitHub"]
+    Dev["Developer"] -->|git push| GH["GitHub"]
     GH --> GA["GitHub Actions"]
-    GA -->|mvn verify| Tests["Testy i build"]
+    GA -->|mvn verify| Tests["Tests and build"]
     Tests -->|docker push| GHCR[("GHCR")]
-    GA -->|main| Runner["Runner w lokalnej VM"]
+    GA -->|main only| Runner["Runner in local VM"]
     Runner --> TF["Terraform + Docker"]
     GHCR -->|docker pull| TF
-    TF --> App["Aplikacja Java"]
+    TF --> App["Java application"]
     Prom["Prometheus"] -->|/metrics| App
     Node["node-exporter"] --> Prom
     Cad["cAdvisor"] --> Prom
@@ -44,26 +44,26 @@ flowchart LR
     GA --> Discord["Discord"]
 ```
 
-## Endpointy
+## Endpoints
 
-| Endpoint | Zastosowanie |
+| Endpoint | Purpose |
 |---|---|
-| `GET /` | informacje o aplikacji i wersji |
-| `GET /health` | health check dla Dockera oraz pipeline'u |
-| `GET /metrics` | metryki aplikacyjne dla Prometheusa |
+| `GET /` | application information and deployed version |
+| `GET /health` | health check for Docker and the deployment pipeline |
+| `GET /metrics` | application metrics in Prometheus format |
 
-## Uruchomienie lokalne
+## Local development
 
-Wymagania: Java 21 i Maven 3.9.9 lub nowszy.
+Requirements: Java 21 and Maven 3.9.9 or newer.
 
 ```bash
 mvn clean verify
 java -jar target/my-app-1.0-SNAPSHOT.jar
 ```
 
-Aplikacja będzie dostępna pod `http://localhost:8080`.
+The application is available at `http://localhost:8080`.
 
-Uruchomienie w Dockerze:
+Run it with Docker:
 
 ```bash
 docker compose up --build -d
@@ -71,90 +71,90 @@ curl http://localhost:8080/health
 docker compose down
 ```
 
-## Pipeline CI/CD
+## CI/CD pipeline
 
-Workflow znajduje się w `.github/workflows/ci-cd.yml`.
+The workflow is defined in `.github/workflows/ci-cd.yml`.
 
-### Push do dowolnej gałęzi
+### Push to any branch
 
-1. checkout kodu,
-2. konfiguracja Java 21,
-3. `mvn clean verify`,
-4. budowa obrazu Docker,
-5. publikacja do GHCR z tagiem gałęzi oraz niezmiennym tagiem SHA,
-6. powiadomienie Discord.
+1. Check out the source code.
+2. Configure Java 21.
+3. Run `mvn clean verify`.
+4. Build the Docker image.
+5. Publish branch and immutable SHA tags to GHCR.
+6. Send a Discord notification.
 
-Przykładowe obrazy:
+Example image tags:
 
 ```text
-ghcr.io/LOGIN/devops-graduate-app:feature-monitoring
-ghcr.io/LOGIN/devops-graduate-app:sha-012345...
+ghcr.io/USERNAME/devops-graduate-app:feature-monitoring
+ghcr.io/USERNAME/devops-graduate-app:sha-012345...
 ```
 
-### Push do `main`
+### Push to `main`
 
-Po udanym buildzie job `deploy` uruchamia się na runnerze wewnątrz lokalnej VM.
-Runner pobiera repozytorium infrastruktury i wykonuje `terraform plan` oraz
-`terraform apply`. Terraform pobiera nowy obraz aplikacji, aktualizuje kontener
-i pozostawia monitoring w działaniu. Na końcu pipeline sprawdza `/health`.
+After a successful build, the `deploy` job runs on the self-hosted runner inside
+the local VM. It checks out the infrastructure repository and executes
+`terraform plan` followed by `terraform apply`. Terraform pulls the new
+application image, replaces the application container, and leaves the
+monitoring stack running. The pipeline finishes by checking `/health`.
 
-### Wymagane GitHub Secrets
+### Required GitHub secrets
 
-W `Settings → Secrets and variables → Actions` należy dodać:
+Add the following under `Settings → Secrets and variables → Actions`:
 
-| Secret | Zawartość |
+| Secret | Value |
 |---|---|
-| `GRAFANA_ADMIN_PASSWORD` | silne hasło, co najmniej 12 znaków |
-| `DISCORD_WEBHOOK` | opcjonalny adres webhooka kanału Discord |
+| `GRAFANA_ADMIN_PASSWORD` | a strong password of at least 12 characters |
+| `DISCORD_WEBHOOK` | optional Discord channel webhook URL |
 
-`GITHUB_TOKEN` jest tworzony automatycznie przez GitHub Actions. Nie należy
-tworzyć ani wklejać osobistego tokenu PAT do repozytorium.
+GitHub Actions creates `GITHUB_TOKEN` automatically. Do not create or commit a
+personal access token for this workflow.
 
-Po pierwszym pipeline można ustawić pakiet `devops-graduate-app` jako publiczny:
-profil GitHub → Packages → Package settings → Change visibility → Public.
+After the first pipeline run, the `devops-graduate-app` package can be made
+public under GitHub profile → Packages → Package settings → Change visibility.
 
-## Strategia tagowania i rollback
+## Image tags and rollback
 
-- tag gałęzi jest aktualizowany przy każdym pushu,
-- tag `sha-<pełny_commit_sha>` nie zmienia się i pozwala dokładnie wskazać
-  artefakt z danego commita.
+- the branch tag moves after each push,
+- `sha-<full_commit_sha>` is immutable and identifies one exact artifact.
 
-Rollback polega na ponownym uruchomieniu Terraform z wcześniejszym obrazem:
+To roll back, run Terraform with an earlier SHA-tagged image:
 
 ```bash
 cd /vagrant
-export TF_VAR_application_image=ghcr.io/LOGIN/devops-graduate-app:sha-POPRZEDNI_SHA
-export TF_VAR_application_version=POPRZEDNI_SHA
-export TF_VAR_image_digest=POPRZEDNI_SHA
-export TF_VAR_grafana_admin_password='HASLO_Z_GITHUB_SECRETS'
+export TF_VAR_application_image=ghcr.io/USERNAME/devops-graduate-app:sha-PREVIOUS_SHA
+export TF_VAR_application_version=PREVIOUS_SHA
+export TF_VAR_image_digest=PREVIOUS_SHA
+export TF_VAR_grafana_admin_password='VALUE_FROM_GITHUB_SECRETS'
 terraform apply
 ```
 
-## Bezpieczeństwo
+## Security
 
-- proces Java działa jako nieuprzywilejowany użytkownik `app`,
-- obraz uruchomieniowy nie zawiera Mavena ani kodu źródłowego,
-- sekrety nie są zapisane w repozytorium,
-- UFW udostępnia porty tylko w prywatnej sieci host-only,
-- job wdrożenia działa wyłącznie dla pushy do `main`,
-- workflow nie uruchamia lokalnego runnera dla pull requestów.
+- the Java process runs as the unprivileged `app` user,
+- the runtime image contains neither Maven nor source code,
+- no secrets are committed to the repository,
+- UFW exposes services only to the private host-only network,
+- deployment runs only after a push to `main`,
+- untrusted pull requests never execute on the local runner.
 
-Self-hosted runner wykonuje kod z repozytorium na lokalnej maszynie. Dlatego
-prawo pushowania do `main` powinny mieć wyłącznie zaufane osoby.
+A self-hosted runner executes repository workflow code on a local machine.
+Therefore, only trusted users should have permission to push to `main`.
 
-## Najważniejsze pliki
+## Important files
 
 ```text
 .
 ├── .github/workflows/ci-cd.yml   # pipeline
-├── src/main/.../App.java         # serwis HTTP i metryki
-├── src/test/.../AppTest.java     # testy automatyczne
-├── pom.xml                       # Maven
-├── Dockerfile                    # wieloetapowy obraz
-└── compose.yaml                  # lokalne uruchomienie
+├── src/main/.../App.java         # HTTP service and metrics
+├── src/test/.../AppTest.java     # automated tests
+├── pom.xml                       # Maven build
+├── Dockerfile                    # multi-stage container image
+└── compose.yaml                  # local development
 ```
 
-## Licencja i pochodzenie
+## License and origin
 
-Projekt zachowuje historię oraz licencję MIT repozytorium źródłowego. Oryginał
-jest skonfigurowany lokalnie jako remote `upstream`.
+The project retains the history and MIT license of the source repository. The
+original repository is configured locally as the `upstream` remote.
