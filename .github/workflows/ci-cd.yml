@@ -91,7 +91,6 @@ jobs:
           TF_VAR_application_version: ${{ github.sha }}
           TF_VAR_image_digest: ${{ github.sha }}
           TF_VAR_grafana_admin_password: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
-          TF_VAR_discord_webhook_url: ${{ secrets.DISCORD_WEBHOOK }}
         run: |
           terraform init -reconfigure -backend-config="path=/opt/devops-terraform/terraform.tfstate"
           terraform fmt -check
@@ -106,21 +105,3 @@ jobs:
             --connect-timeout 5 \
             --max-time 10 \
             http://127.0.0.1:8080/health
-
-  notify:
-    if: always()
-    needs: [build-test-publish, deploy]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Notify Discord
-        if: env.DISCORD_WEBHOOK != ''
-        env:
-          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
-          BUILD_RESULT: ${{ needs.build-test-publish.result }}
-          DEPLOY_RESULT: ${{ needs.deploy.result }}
-        shell: bash
-        run: |
-          message=$(printf "CI/CD %s — branch: %s, build: **%s**, deploy: **%s**\n%s" \
-            "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$BUILD_RESULT" "$DEPLOY_RESULT" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
-          payload=$(jq --null-input --compact-output --arg content "$message" "{\"content\": \$content}")
-          curl --fail -H "Content-Type: application/json" -d "$payload" "$DISCORD_WEBHOOK"

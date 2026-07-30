@@ -21,7 +21,7 @@ repositories.
 | Artifact registry | branch and immutable SHA images published to GHCR |
 | CI | build and tests triggered by every branch push |
 | CD | deployment triggered only from `main` and executed through Terraform |
-| Notifications | Discord pipeline notifications |
+| Notifications | GitHub Actions email notifications for successful and failed workflow runs |
 | Markdown documentation | repository README files, defense guide, and this evidence map |
 
 ## Optional criteria
@@ -32,7 +32,7 @@ repositories.
 | Ansible | local provisioning playbook and reusable `devops_host` role |
 | Prometheus | four scrape jobs, persistent storage, and alert rules |
 | Grafana | provisioned data sources and version-controlled dashboard |
-| Alertmanager | alert routing, persistent storage, UI, and optional Discord receiver |
+| Alertmanager | alert evaluation, routing, persistent storage, and UI |
 | Loki | Loki storage, Promtail discovery, and Grafana data source |
 | Automated tests | JUnit tests executed by Maven in every build |
 
@@ -49,4 +49,4 @@ The defense should show:
 7. Docker containers, network, and persistent volumes,
 8. UFW status inside the VM,
 9. Prometheus targets and firing/pending alert rules,
-10. Grafana dashboards, Loki logs, Alertmanager, and Discord notifications.
+10. Grafana dashboards, Loki logs, Alertmanager, and the workflow result email.
