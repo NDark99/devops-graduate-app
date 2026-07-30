@@ -13,7 +13,7 @@ repositories.
 | Terraform | reusable variables, pinned provider, plan, apply, outputs, and local state |
 | Virtual machine | reproducible Ubuntu VM defined in the infrastructure `Vagrantfile` |
 | VM security | host-only network and UFW rules managed by Ansible |
-| Debian-based OS | Ubuntu 24.04 |
+| Debian-based OS | Ubuntu 22.04 LTS |
 | Docker images | multi-stage application image and pinned monitoring images |
 | Docker containers | application and complete monitoring stack |
 | Docker network | dedicated `devops-monitoring` network |
