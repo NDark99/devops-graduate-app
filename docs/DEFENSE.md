@@ -9,8 +9,8 @@ The project automates the complete path from a commit to a running application:
 3. GitHub Actions publishes the image to GHCR.
 4. A commit to `main` deploys the image to a local VM.
 5. Prometheus collects metrics and Grafana visualizes them.
-6. Alertmanager routes alerts, Loki collects logs, and Discord receives
-   notifications.
+6. Alertmanager routes alerts, Loki collects logs, and GitHub sends workflow
+   result notifications by email.
 
 VirtualBox and Vagrant were chosen instead of AWS so the environment remains
 repeatable, inexpensive, and easy to demonstrate locally.
@@ -33,7 +33,7 @@ Demonstration:
 5. Merge `demo` into `main`.
 6. Show the build, publication, and deployment on the local runner.
 7. Refresh the application and show the deployed change.
-8. Show the Discord message, Grafana metrics, Loki logs, and Alertmanager.
+8. Show the GitHub email, Grafana metrics, Loki logs, and Alertmanager.
 9. Run `terraform plan` in the VM and show that there are no changes.
 
 ## 3. Common questions
@@ -91,8 +91,8 @@ visualizes that data. Grafana does not replace the metrics collector.
 ### What does Alertmanager do?
 
 Prometheus evaluates alert rules and sends firing alerts to Alertmanager.
-Alertmanager groups, deduplicates, silences, and routes them to receivers such
-as Discord.
+Alertmanager groups, deduplicates, silences, and routes them. Its web interface
+also makes current alert state visible during the demonstration.
 
 ### node-exporter versus cAdvisor
 
@@ -107,14 +107,14 @@ those logs alongside metrics.
 
 ### Where are secrets stored?
 
-The Grafana password and webhook are stored in GitHub Actions Secrets. The
-short-lived runner registration token is used only during registration. No
-passwords or access tokens are committed.
+The Grafana password is stored in GitHub Actions Secrets. The short-lived
+runner registration token is used only during registration. No passwords or
+access tokens are committed.
 
 ### What happens when a test fails?
 
 The build job fails, the image is not published, deployment does not start, and
-the notification job reports the result. The previous version keeps running.
+GitHub emails the workflow result. The previous version keeps running.
 
 ### How is a rollback performed?
 

@@ -10,7 +10,7 @@ written in Java 21, built with Maven, and packaged as a Docker image.
 - test and build the application after every push to any branch,
 - publish the image to GitHub Container Registry (GHCR),
 - automatically deploy `main` to a local virtual machine,
-- send pipeline result notifications to Discord,
+- send pipeline result notifications by email,
 - expose health and Prometheus metrics endpoints,
 - monitor the application, host, and containers in Grafana,
 - evaluate and route infrastructure alerts with Alertmanager,
@@ -40,11 +40,10 @@ flowchart LR
     Cad["cAdvisor"] --> Prom
     Prom --> Grafana["Grafana"]
     Prom --> Alert["Alertmanager"]
-    Alert --> Discord
     App -->|stdout| Promtail["Promtail"]
     Promtail --> Loki["Loki"]
     Loki --> Grafana
-    GA --> Discord["Discord"]
+    GA --> Email["GitHub email notification"]
 ```
 
 ## Endpoints
@@ -85,7 +84,7 @@ The workflow is defined in `.github/workflows/ci-cd.yml`.
 3. Run `mvn clean verify`.
 4. Build the Docker image.
 5. Publish branch and immutable SHA tags to GHCR.
-6. Send a Discord notification.
+6. GitHub sends an email notification with the workflow result.
 
 Example image tags:
 
@@ -109,10 +108,16 @@ Add the following under `Settings → Secrets and variables → Actions`:
 | Secret | Value |
 |---|---|
 | `GRAFANA_ADMIN_PASSWORD` | a strong password of at least 12 characters |
-| `DISCORD_WEBHOOK` | optional webhook for pipeline and monitoring alerts |
-
 GitHub Actions creates `GITHUB_TOKEN` automatically. Do not create or commit a
 personal access token for this workflow.
+
+### Pipeline notifications
+
+GitHub sends workflow result notifications to the account email address. Under
+`Settings → Notifications → System → Actions`, select `Email` and disable
+`Only notify for failed workflows` to receive both successful and failed
+results. This uses GitHub's built-in notification channel and requires no
+additional secret.
 
 After the first pipeline run, the `devops-graduate-app` package can be made
 public under GitHub profile → Packages → Package settings → Change visibility.
