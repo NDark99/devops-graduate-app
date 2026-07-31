@@ -109,10 +109,6 @@
     }
 
     .section-heading {
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      gap: 24px;
       margin-bottom: 18px;
     }
 
@@ -120,12 +116,6 @@
       margin: 0;
       font-size: 24px;
       letter-spacing: -0.025em;
-    }
-
-    .section-heading p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 14px;
     }
 
     .services {
@@ -209,7 +199,6 @@
       main { padding-top: 38px; }
       .runtime, .services { grid-template-columns: 1fr; }
       .runtime { margin-bottom: 38px; }
-      .section-heading { align-items: start; flex-direction: column; gap: 8px; }
       .service { min-height: 132px; }
     }
   </style>
@@ -236,7 +225,6 @@
     <section aria-labelledby="servicesTitle">
       <div class="section-heading">
         <h2 id="servicesTitle">Project services</h2>
-        <p>Links adapt automatically to the current VM address.</p>
       </div>
 
       <div class="services">
