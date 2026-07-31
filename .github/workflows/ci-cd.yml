@@ -87,7 +87,7 @@ jobs:
       - name: Apply local infrastructure
         working-directory: infrastructure
         env:
-          TF_VAR_application_image: ${{ needs.build-test-publish.outputs.image }}:${{ needs.build-test-publish.outputs.tag }}
+          TF_VAR_application_image: ${{ needs.build-test-publish.outputs.image }}:sha-${{ github.sha }}
           TF_VAR_application_version: ${{ github.sha }}
           TF_VAR_image_digest: ${{ github.sha }}
           TF_VAR_grafana_admin_password: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
