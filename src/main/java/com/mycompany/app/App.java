@@ -4,6 +4,7 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
@@ -14,6 +15,7 @@ import java.util.concurrent.atomic.AtomicLong;
 public class App {
 
     private static final String MESSAGE = "DevOps Graduate Project";
+    private static final String HOME_PAGE = loadResource("/index.html");
     private static final AtomicLong REQUESTS = new AtomicLong();
 
     public App() {}
@@ -27,6 +29,7 @@ public class App {
     public static HttpServer startServer(int port) throws IOException {
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
         server.createContext("/", App::handleHome);
+        server.createContext("/api/info", App::handleInfo);
         server.createContext("/health", App::handleHealth);
         server.createContext("/metrics", App::handleMetrics);
         server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
@@ -35,6 +38,20 @@ public class App {
     }
 
     private static void handleHome(HttpExchange exchange) throws IOException {
+        REQUESTS.incrementAndGet();
+        if (!"/".equals(exchange.getRequestURI().getPath())) {
+            respond(exchange, 404, "application/json; charset=utf-8", "{\"error\":\"Not found\"}\n");
+            return;
+        }
+
+        String version = System.getenv().getOrDefault("APP_VERSION", "development");
+        String body = HOME_PAGE
+                .replace("{{APPLICATION_NAME}}", escapeHtml(MESSAGE))
+                .replace("{{APPLICATION_VERSION}}", escapeHtml(version));
+        respond(exchange, 200, "text/html; charset=utf-8", body);
+    }
+
+    private static void handleInfo(HttpExchange exchange) throws IOException {
         REQUESTS.incrementAndGet();
         String version = System.getenv().getOrDefault("APP_VERSION", "development");
         String body = """
@@ -70,6 +87,26 @@ public class App {
             output.write(payload);
         }
         System.out.printf("%s %s %d%n", exchange.getRequestMethod(), exchange.getRequestURI(), status);
+    }
+
+    private static String loadResource(String path) {
+        try (InputStream input = App.class.getResourceAsStream(path)) {
+            if (input == null) {
+                throw new IllegalStateException("Missing classpath resource: " + path);
+            }
+            return new String(input.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException exception) {
+            throw new IllegalStateException("Could not read classpath resource: " + path, exception);
+        }
+    }
+
+    private static String escapeHtml(String value) {
+        return value
+                .replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&#39;");
     }
 
     public String getMessage() {

@@ -40,9 +40,10 @@ Demonstration:
 
 ### What does the application do?
 
-It is a small Java service with an information endpoint, a health check, and
-Prometheus metrics. The intentionally simple domain keeps the project focused
-on DevOps automation.
+It is a small Java service with an operations dashboard, a machine-readable
+information endpoint, a health check, and Prometheus metrics. The dashboard
+links to the local monitoring services without hard-coding the VM address. The
+intentionally simple domain keeps the project focused on DevOps automation.
 
 ### Why are there two repositories?
 

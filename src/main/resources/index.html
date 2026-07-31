@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Local operations dashboard for the DevOps Graduate Project">
+  <title>{{APPLICATION_NAME}}</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #090909;
+      --surface: #171717;
+      --surface-hover: #202020;
+      --border: #303030;
+      --text: #fafafa;
+      --muted: #a3a3a3;
+      --accent: #ffffff;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.055), transparent 34rem),
+        var(--background);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.12;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: linear-gradient(to bottom, black, transparent 80%);
+    }
+
+    main {
+      position: relative;
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 64px 0 40px;
+    }
+
+    h1 {
+      max-width: 800px;
+      margin: 0;
+      font-size: clamp(36px, 6vw, 62px);
+      line-height: 1.05;
+      letter-spacing: -0.045em;
+    }
+
+    .runtime {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 32px 0 50px;
+    }
+
+    .runtime-item {
+      min-height: 86px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #121212;
+      backdrop-filter: blur(12px);
+    }
+
+    .runtime-label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .runtime-value {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      overflow-wrap: anywhere;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 14px;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--warning);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.8);
+    }
+
+    .status-dot.up {
+      background: var(--success);
+      box-shadow: 0 0 12px rgba(74, 222, 128, 0.8);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -0.025em;
+    }
+
+    .section-heading p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .services {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .service {
+      display: flex;
+      min-height: 154px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      color: inherit;
+      background: var(--surface);
+      text-decoration: none;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+      backdrop-filter: blur(14px);
+    }
+
+    .service:hover,
+    .service:focus-visible {
+      transform: translateY(-3px);
+      border-color: #5a5a5a;
+      background: var(--surface-hover);
+      outline: none;
+    }
+
+    .service-content {
+      display: flex;
+      width: 100%;
+      flex-direction: column;
+    }
+
+    .service-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .service-mark {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border: 1px solid #444444;
+      border-radius: 10px;
+      color: var(--accent);
+      background: #232323;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .arrow {
+      color: var(--muted);
+      font-size: 20px;
+      transition: color 160ms ease, transform 160ms ease;
+    }
+
+    .service:hover .arrow {
+      color: var(--accent);
+      transform: translate(2px, -2px);
+    }
+
+    .service h3 {
+      margin: auto 0 5px;
+      font-size: 17px;
+    }
+
+    .service p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 760px) {
+      main { padding-top: 38px; }
+      .runtime, .services { grid-template-columns: 1fr; }
+      .runtime { margin-bottom: 38px; }
+      .section-heading { align-items: start; flex-direction: column; gap: 8px; }
+      .service { min-height: 132px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>{{APPLICATION_NAME}}</h1>
+
+    <section class="runtime" aria-label="Runtime information">
+      <div class="runtime-item">
+        <span class="runtime-label">Application</span>
+        <span class="runtime-value"><span id="statusDot" class="status-dot"></span><span id="statusText">Checking health...</span></span>
+      </div>
+      <div class="runtime-item">
+        <span class="runtime-label">Deployed version</span>
+        <span class="runtime-value">{{APPLICATION_VERSION}}</span>
+      </div>
+      <div class="runtime-item">
+        <span class="runtime-label">Current host</span>
+        <span id="hostValue" class="runtime-value">Detecting...</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="servicesTitle">
+      <div class="section-heading">
+        <h2 id="servicesTitle">Project services</h2>
+        <p>Links adapt automatically to the current VM address.</p>
+      </div>
+
+      <div class="services">
+        <a class="service" href="/health" target="_blank" rel="noopener">
+          <span class="service-content">
+            <span class="service-top"><span class="service-mark">H</span><span class="arrow">↗</span></span>
+            <h3>Health Check</h3>
+            <p>Verify that the deployed Java application is available.</p>
+          </span>
+        </a>
+
+        <a class="service" href="/metrics" target="_blank" rel="noopener">
+          <span class="service-content">
+            <span class="service-top"><span class="service-mark">M</span><span class="arrow">↗</span></span>
+            <h3>Application Metrics</h3>
+            <p>Inspect the raw metrics exposed in Prometheus format.</p>
+          </span>
+        </a>
+
+        <a class="service" data-port="3000" data-path="/" href="#" target="_blank" rel="noopener">
+          <span class="service-content">
+            <span class="service-top"><span class="service-mark">G</span><span class="arrow">↗</span></span>
+            <h3>Grafana</h3>
+            <p>Open dashboards for metrics and application logs.</p>
+          </span>
+        </a>
+
+        <a class="service" data-port="9090" data-path="/" href="#" target="_blank" rel="noopener">
+          <span class="service-content">
+            <span class="service-top"><span class="service-mark">P</span><span class="arrow">↗</span></span>
+            <h3>Prometheus</h3>
+            <p>Run PromQL queries against collected time-series data.</p>
+          </span>
+        </a>
+
+        <a class="service" data-port="9090" data-path="/targets" href="#" target="_blank" rel="noopener">
+          <span class="service-content">
+            <span class="service-top"><span class="service-mark">T</span><span class="arrow">↗</span></span>
+            <h3>Target Health</h3>
+            <p>Confirm that application, host, and container targets are UP.</p>
+          </span>
+        </a>
+
+        <a class="service" data-port="9090" data-path="/alerts" href="#" target="_blank" rel="noopener">
+          <span class="service-content">
+            <span class="service-top"><span class="service-mark">PA</span><span class="arrow">↗</span></span>
+            <h3>Prometheus Alerts</h3>
+            <p>Inspect inactive, pending, and firing alert rules.</p>
+          </span>
+        </a>
+
+        <a class="service" data-port="9093" data-path="/" href="#" target="_blank" rel="noopener">
+          <span class="service-content">
+            <span class="service-top"><span class="service-mark">AM</span><span class="arrow">↗</span></span>
+            <h3>Alertmanager</h3>
+            <p>View grouped alerts, routing status, and silences.</p>
+          </span>
+        </a>
+
+        <a class="service" href="/api/info" target="_blank" rel="noopener">
+          <span class="service-content">
+            <span class="service-top"><span class="service-mark">API</span><span class="arrow">↗</span></span>
+            <h3>Application Info</h3>
+            <p>Read the deployed version and timestamp as machine-readable JSON.</p>
+          </span>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const host = window.location.hostname;
+    document.getElementById("hostValue").textContent = host;
+
+    document.querySelectorAll("[data-port]").forEach((link) => {
+      const path = link.dataset.path || "/";
+      link.href = `${window.location.protocol}//${host}:${link.dataset.port}${path}`;
+    });
+
+    fetch("/health", { cache: "no-store" })
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .then((health) => {
+        document.getElementById("statusText").textContent = health.status === "UP" ? "Healthy" : health.status;
+        document.getElementById("statusDot").classList.toggle("up", health.status === "UP");
+      })
+      .catch(() => {
+        document.getElementById("statusText").textContent = "Unavailable";
+      });
+  </script>
+</body>
+</html>

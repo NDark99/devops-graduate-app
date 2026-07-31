@@ -50,7 +50,8 @@ flowchart LR
 
 | Endpoint | Purpose |
 |---|---|
-| `GET /` | application information and deployed version |
+| `GET /` | operations dashboard with links to local project services |
+| `GET /api/info` | application information, deployed version, and timestamp as JSON |
 | `GET /health` | health check for Docker and the deployment pipeline |
 | `GET /metrics` | application metrics in Prometheus format |
 
