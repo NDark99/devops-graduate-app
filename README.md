@@ -5,6 +5,13 @@ This repository is a public fork of
 extended into a complete CI/CD project. The application is a small HTTP service
 written in Java 21, built with Maven, and packaged as a Docker image.
 
+## Project repositories
+
+This project is split into two public repositories:
+
+- [Application and CI/CD](https://github.com/NDark99/devops-graduate-app)
+- [Infrastructure and monitoring](https://github.com/NDark99/devops-graduate-infrastructure)
+
 ## Project scope
 
 - test and build the application after every push to any branch,
@@ -16,9 +23,6 @@ written in Java 21, built with Maven, and packaged as a Docker image.
 - evaluate and route infrastructure alerts with Alertmanager,
 - aggregate container logs with Loki and Promtail,
 - manage the deployment idempotently with Terraform.
-
-Infrastructure code is maintained in a separate repository named
-`devops-graduate-infrastructure`.
 
 The demonstration script and answers to common defense questions are available
 in [`docs/DEFENSE.md`](docs/DEFENSE.md).
